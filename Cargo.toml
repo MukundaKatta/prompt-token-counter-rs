@@ -1,0 +1,21 @@
+[package]
+name = "prompt-token-counter"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+description = "Approximate token counts for LLM messages, system prompts, and tools. Zero-config chars/4 heuristic, BYO tokenizer, content-block aware (text/image/tool_use/tool_result/document). One serde_json dep."
+authors = ["Mukunda Rao Katta <mukunda.vjcs6@gmail.com>"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/MukundaKatta/prompt-token-counter-rs"
+homepage = "https://github.com/MukundaKatta/prompt-token-counter-rs"
+documentation = "https://docs.rs/prompt-token-counter"
+readme = "README.md"
+keywords = ["llm", "anthropic", "openai", "tokens", "context-window"]
+categories = ["api-bindings", "value-formatting"]
+exclude = [".github/*", "target/*"]
+
+[dependencies]
+serde_json = "1"
+
+[dev-dependencies]
+serde_json = "1"
