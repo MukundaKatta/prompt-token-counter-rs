@@ -204,9 +204,8 @@ fn count_tools_per_tool_overhead_applied() {
 #[test]
 fn count_tools_handles_openai_parameters_key() {
     let c = TokenCounter::new().with_per_tool_overhead(0);
-    let out = c.count_tools(&[
-        json!({"name": "f", "description": "d", "parameters": {"type": "object"}}),
-    ]);
+    let out = c
+        .count_tools(&[json!({"name": "f", "description": "d", "parameters": {"type": "object"}})]);
     assert!(out > 0);
 }
 
@@ -360,4 +359,40 @@ fn default_overheads_are_4_and_8() {
     let tools = c.count_tools(&[json!({"name": "", "description": "", "input_schema": {}})]);
     // overhead 8 + schema "{}"/4 ceil = 8 + 1 = 9
     assert_eq!(tools, 9);
+}
+
+// ---- misc public surface ------------------------------------------------
+
+#[test]
+fn default_impl_matches_new() {
+    // Default builds the same defaults as new(): blank message/tool tallies match.
+    let from_default = TokenCounter::default();
+    let from_new = TokenCounter::new();
+    let msg = json!({"role": "u", "content": ""});
+    assert_eq!(
+        from_default.count_messages(std::slice::from_ref(&msg)),
+        from_new.count_messages(std::slice::from_ref(&msg)),
+    );
+}
+
+#[test]
+fn debug_impl_redacts_tokenizer() {
+    let plain = TokenCounter::new();
+    assert!(format!("{plain:?}").contains("tokenizer: None"));
+    let with_fn = TokenCounter::new().with_tokenizer(|s: &str| s.len());
+    let dbg = format!("{with_fn:?}");
+    // The closure is shown as an opaque marker, not its address/body.
+    assert!(dbg.contains("<fn>"));
+}
+
+#[test]
+fn count_messages_empty_slice_is_zero() {
+    let c = TokenCounter::new();
+    assert_eq!(c.count_messages(&[]), 0);
+}
+
+#[test]
+fn count_tools_empty_slice_is_zero() {
+    let c = TokenCounter::new();
+    assert_eq!(c.count_tools(&[]), 0);
 }

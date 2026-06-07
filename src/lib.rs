@@ -62,7 +62,7 @@ pub fn chars_per_4_estimate(text: &str) -> usize {
         return 0;
     }
     let n = text.len();
-    (n + 3) / 4
+    n.div_ceil(4)
 }
 
 /// Outcome of [`TokenCounter::fits`].
@@ -213,10 +213,7 @@ impl TokenCounter {
         let mut total: usize = 0;
         for tool in tools {
             total += self.per_tool_overhead as usize;
-            let name = tool
-                .get("name")
-                .and_then(Value::as_str)
-                .unwrap_or("");
+            let name = tool.get("name").and_then(Value::as_str).unwrap_or("");
             let desc = tool
                 .get("description")
                 .and_then(Value::as_str)
@@ -230,8 +227,8 @@ impl TokenCounter {
                 .unwrap_or(Value::Object(Default::default()));
             total += self.count(name);
             total += self.count(desc);
-            let schema_str = serde_json::to_string(&schema_owner)
-                .unwrap_or_else(|_| value_repr(&schema_owner));
+            let schema_str =
+                serde_json::to_string(&schema_owner).unwrap_or_else(|_| value_repr(&schema_owner));
             total += self.count(&schema_str);
         }
         total
@@ -296,17 +293,15 @@ impl TokenCounter {
             Some("tool_use") => {
                 let name = obj.get("name").and_then(Value::as_str).unwrap_or("");
                 let input = obj.get("input").cloned().unwrap_or(Value::Null);
-                let input_str = serde_json::to_string(&input)
-                    .unwrap_or_else(|_| value_repr(&input));
+                let input_str =
+                    serde_json::to_string(&input).unwrap_or_else(|_| value_repr(&input));
                 self.count(name) + self.count(&input_str) + 8
             }
             Some("tool_result") => {
                 let content = obj.get("content");
                 let inner = match content {
                     Some(Value::String(s)) => self.count(s),
-                    Some(Value::Array(blocks)) => {
-                        blocks.iter().map(|b| self.count_block(b)).sum()
-                    }
+                    Some(Value::Array(blocks)) => blocks.iter().map(|b| self.count_block(b)).sum(),
                     Some(Value::Null) | None => 0,
                     Some(other) => self.count(&value_repr(other)),
                 };
